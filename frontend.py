@@ -13,11 +13,15 @@ def generate_thread_id():
 def reset_chat():
     thread_id = generate_thread_id()
     st.session_state['thread_id']  = thread_id
+    add_thread(st.session_state['thread_id'])
     st.session_state['message_history'] = []
 
 def add_thread(thread_id):
     if thread_id not in st.session_state['chat_threads']:
         st.session_state['chat_threads'].append(thread_id)
+
+def load_conversation(thread_id):
+    return chatbot.get_state(config={'configurable' : {'thread_id': thread_id}}).values['messages']
 
 # Using session state to store chat history
 
@@ -40,7 +44,20 @@ if st.sidebar.button("New Chat"):
 
 st.sidebar.header("My conversations")
 
-st.sidebar.text(st.session_state['thread_id'])
+for thread_id in st.session_state['chat_threads']:
+    if st.sidebar.button(thread_id):
+        st.session_state['thread_id'] = thread_id
+        messages = load_conversation(thread_id)
+
+        temp_messages = []
+        for message in messages:
+            if isinstance(message, HumanMessage):
+                role = 'user'
+            else:
+                role = 'assistant'
+            temp_messages.append({'role' : role, 'content' : message.content})
+
+        st.session_state['message_history'] = temp_messages
 
 for message in st.session_state['message_history']:
     with st.chat_message(message['role']):
