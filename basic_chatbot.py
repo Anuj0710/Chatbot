@@ -45,8 +45,25 @@ graph.add_edge("chat_node", END)
 chatbot = graph.compile(checkpointer=checkpointer)
 
 def retrieve_all_threads():
-    all_threads = set()
+    threads = {}
     for checkpoint in checkpointer.list(None):
-        all_threads.add(checkpoint.config['configurable']['thread_id'])
+        thread_id = checkpoint.config['configurable']['thread_id']
+        timestamp = checkpoint.checkpoint['ts']
 
-    return list(all_threads)
+        if thread_id not in threads or timestamp > threads[thread_id]:
+            threads[thread_id] = timestamp
+
+    return sorted(
+        threads,
+        key=threads.get,
+        reverse=True
+    )
+
+def delete_all_threads():
+
+    conn.execute("DELETE FROM checkpoints")
+    conn.execute("DELETE FROM writes")
+
+    conn.commit()
+
+    print("All conversations deleted successfully!")

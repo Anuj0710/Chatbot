@@ -1,5 +1,5 @@
 import streamlit as st
-from basic_chatbot import chatbot, retrieve_all_threads
+from basic_chatbot import chatbot, retrieve_all_threads, delete_all_threads
 from langchain_core.messages import HumanMessage
 import uuid
 
@@ -21,7 +21,11 @@ def add_thread(thread_id):
         st.session_state['chat_threads'].append(thread_id)
 
 def load_conversation(thread_id):
-    return chatbot.get_state(config={'configurable' : {'thread_id': thread_id}}).values['messages']
+    state = chatbot.get_state(config={'configurable' : {'thread_id': thread_id}})
+    if not state.values:
+        return []
+
+    return state.values.get('messages',[])
 
 # Using session state to store chat history
 
@@ -29,10 +33,10 @@ if 'message_history' not in st.session_state:
     st.session_state['message_history'] = []
 
 if 'thread_id' not in st.session_state:
-    st.session_state['thread_id'] = retrieve_all_threads()
+    st.session_state['thread_id'] = generate_thread_id()
 
 if 'chat_threads' not in st.session_state:
-    st.session_state['chat_threads'] = []
+    st.session_state['chat_threads'] = retrieve_all_threads()
 
 add_thread(st.session_state['thread_id'])
 
@@ -41,6 +45,16 @@ st.sidebar.title("Chatbot")
 
 if st.sidebar.button("New Chat"):
     reset_chat()
+
+if st.sidebar.button("Delete All Chats"):
+
+    delete_all_threads()
+
+    st.session_state['chat_threads'] = []
+    st.session_state['message_history'] = []
+    st.session_state['thread_id'] = generate_thread_id()
+
+    st.rerun()
 
 st.sidebar.header("My conversations")
 
