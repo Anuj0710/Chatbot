@@ -1,5 +1,5 @@
 import streamlit as st
-from basic_chatbot import chatbot
+from basic_chatbot import chatbot, retrieve_all_threads
 from langchain_core.messages import HumanMessage
 import uuid
 
@@ -29,7 +29,7 @@ if 'message_history' not in st.session_state:
     st.session_state['message_history'] = []
 
 if 'thread_id' not in st.session_state:
-    st.session_state['thread_id'] = generate_thread_id()
+    st.session_state['thread_id'] = retrieve_all_threads()
 
 if 'chat_threads' not in st.session_state:
     st.session_state['chat_threads'] = []
@@ -44,7 +44,7 @@ if st.sidebar.button("New Chat"):
 
 st.sidebar.header("My conversations")
 
-for thread_id in st.session_state['chat_threads']:
+for thread_id in st.session_state['chat_threads'][::-1]:
     if st.sidebar.button(thread_id):
         st.session_state['thread_id'] = thread_id
         messages = load_conversation(thread_id)
