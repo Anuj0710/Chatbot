@@ -1,0 +1,4 @@
+.env
+/basic_bot/
+__pycache__/
+*.py[cod]
