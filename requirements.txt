@@ -4,3 +4,12 @@ langchain_huggingface
 dotenv
 langchain-groq
 langgraph-checkpoint-sqlite
+langchain_community
+-U ddgs
+langchain-tavily
+langchain-mcp-adapters
+langchain-text-splitters
+langchain-google-genai
+chromadb
+pypdf
+faiss-cpu
